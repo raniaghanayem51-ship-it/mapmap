@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="gl">
+<head>
+    <meta charset="UTF-8">
+    <title>CEIP MANUEL SUEIRO - Mapa de Bloques Transversal</title>
+    <style>
+        /* (*** O CSS non cambia respecto á versión anterior para manter o estilo ***) */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #f4f4f9;
+            padding: 20px;
+            margin: 0;
+            color: #333;
+        }
+
+        h1 {
+            color: #00796b;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .blocks-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* 3 columnas */
+            gap: 20px;
+            width: 90%;
+            max-width: 1200px;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .activity-block {
+            background-color: #e0f2f1;
+            padding: 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            border-bottom: 4px solid #00796b;
+            transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        /* Estilo especial para o novo bloque de actividades transversais */
+        .transversal-block {
+            grid-column: span 3; /* Ocupa as 3 columnas */
+            background-color: #ffe0b2; /* Cor destacada (Laranxa suave) */
+            border-bottom: 4px solid #ff9800;
+        }
+        
+        .transversal-block:hover {
+            box-shadow: 0 8px 15px rgba(255, 152, 0, 0.4);
+            background-color: #ffcc80;
+        }
+
+        .activity-block:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 121, 107, 0.3);
+            background-color: #c9ede8;
+        }
+        
+        .icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* (*** Estilos da modal (pop-up) sen cambios ***) */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.85); padding-top: 60px; }
+        .modal-content { background-color: #fff; margin: 5% auto; padding: 30px; width: 80%; max-width: 700px; border-radius: 15px; box-shadow: 0 0 40px rgba(0, 120, 192, 0.8); animation: fadeIn 0.6s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-70px) scale(0.8); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .modal-content h2 { color: #00796b; border-bottom: 3px solid #00796b; padding-bottom: 10px; margin-top: 0; }
+        .close { color: #aaa; float: right; font-size: 32px; font-weight: bold; }
+        .close:hover, .close:focus { color: #f44336; text-decoration: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <h1>CEIP MANUEL SUEIRO: Mapa de Bloques Interactivo 🚀</h1>
+    <p style="font-style: italic; color: #555;">Fai clic en calquera bloque para obter información detallada da actividade!</p>
+
+    <div class="blocks-container">
+        <div class="activity-block" data-activity="madrugadores"><span class="icon">⏰</span> MADRUGADORES</div>
+        <div class="activity-block" data-activity="comedor"><span class="icon">🍲</span> COMEDOR ESCOLAR</div>
+        <div class="activity-block" data-activity="pavillon_pista"><span class="icon">🏀</span> PAVILLÓN E PISTA</div>
+        <div class="activity-block" data-activity="informatica"><span class="icon">💻</span> AULA INFORMÁTICA</div>
+        <div class="activity-block" data-activity="extraescolares_zona"><span class="icon">🎨</span> EXTRAESCOLARES (ETC.)</div>
+        <div class="activity-block" data-activity="viaqua" data-group="complementarias"><span class="icon">💧</span> EXPOSICIÓN VIAQUA</div>
+        <div class="activity-block" data-activity="teatro" data-group="complementarias"><span class="icon">🎭</span> VISITAS A TEATRO</div>
+        <div class="activity-block" data-activity="reis_magos" data-group="complementarias"><span class="icon">👑</span> REIS MAGOS</div>
+        <div class="activity-block" data-activity="bombeiros" data-group="complementarias"><span class="icon">🚒</span> PARQUE BOMBEIROS</div>
+        <div class="activity-block" data-activity="concursos" data-group="complementarias"><span class="icon">🏆</span> PARTICIPACIÓN EN CONCURSOS</div>
+        <div class="activity-block" data-activity="doacions" data-group="complementarias"><span class="icon">❤️</span> VISITAS PARA DOAZÓNS</div>
+        <div class="activity-block" data-activity="concertos" data-group="complementarias"><span class="icon">🎵</span> CONCERTOS DIDÁCTICOS</div>
+        
+        <div class="activity-block transversal-block" data-activity="transversal_centro"><span class="icon">📚🎉</span> ACTIVIDADES TRANSVERSAIS (BIBLIOTECA, FESTAS, ETC.)</div>
+
+    </div>
+    
+    <div id="activityModal" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2 id="modal-title"></h2>
+        <p id="modal-detail"></p>
+      </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const modal = document.getElementById('activityModal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalDetail = document.getElementById('modal-detail');
+            const closeBtn = document.querySelector('.close');
+            const blocks = document.querySelectorAll('.activity-block');
+
+            // --- Base de datos de contidos (en Galego) - CONTIDO ENRIQUECIDO ---
+            const activityData = {
+                'madrugadores': {
+                    title: "Servizo de Madrugadores ⏰",
+                    detail: "Este servizo está deseñado para facilitar a conciliación familiar e laboral. Os nenos/as son acollidos e supervisados no centro desde primeira hora da mañá (antes do inicio lectivo), garantindo un inicio de día tranquilo e seguro."
+                },
+                'comedor': {
+                    title: "Comedor Escolar e Alimentación 🍲",
+                    detail: "Servizo con cociña propia, garantindo menús saudables e equilibrados. Foméntase a nutrición axeitada, a autonomía na mesa e a **conciencia sobre a reciclaxe**."
+                },
+                'pavillon_pista': {
+                    title: "Pavillón Cuberto e Pista Deportiva ⚽",
+                    detail: "Contamos cun pavillón cuberto e unha pista exterior polivalente, cruciais para o desenvolvemento motor, o deporte e as clases de Educación Física. Apóianse as **horas STEAM** (Ciencia, Tecnoloxía, Enxeñería, Arte e Matemáticas)."
+                },
+                'informatica': {
+                    title: "Aula Informática, STEAM e Innova-Lab 💻",
+                    detail: "Espazo equipado con tecnoloxía moderna. Úsase para proxectos dixitais, programación, desenvolvemento de competencias dixitais clave e actividades como a **creación de figuras 3D**."
+                },
+                'extraescolares_zona': {
+                    title: "Actividades Extraescolares (Patinaxe, Pintura, etc.) 🎨",
+                    detail: "Amplo abano de actividades (patinaxe, pintura, idiomas, xogos, etc.) fóra do horario lectivo, xestionadas pola AFA. Fomentan o talento, a creatividade e as habilidades sociais."
+                },
+                // --- Complementarias (Sen cambios, só enriquecemento do bloque transversal) ---
+                'concursos': {
+                    title: "Participación en Concursos 🏆",
+                    detail: "Incentivamos a participación en certames e competicións escolares (literarios, matemáticos, artísticos) a nivel local e autonómico, promovendo o esforzo e o recoñecemento."
+                },
+                'doacions': {
+                    title: "Visitas para Facer Doazóns e Solidariedade ❤️",
+                    detail: "Actividades de solidariedade. O centro organiza recollidas e visitas a entidades sociais para facer entrega das doazóns, educando en valores de empatía e voluntariado."
+                },
+                'viaqua': {
+                    title: "Exposición de Viaqua 💧",
+                    detail: "Saída didáctica e complementaria centrada na educación ambiental. O alumnado aprende sobre a xestión da auga, o seu ciclo e a necesidade de aforro e conciencia ecolóxica."
+                },
+                'concertos': {
+                    title: "Concertos Didácticos 🎵",
+                    detail: "Sesións interactivas para achegar a música á infancia. Descubrimento de instrumentos, ritmos e xéneros musicais, complementando a educación artística de forma lúdica."
+                },
+                'reis_magos': {
+                    title: "Visita aos Reis Magos de Oriente 👑",
+                    detail: "Unha tradición máxica e emotiva. Actividade especial de Nadal que mantén viva a ilusión e as tradicións culturais galegas."
+                },
+                'bombeiros': {
+                    title: "Visitas ao Parque de Bombeiros 🚒",
+                    detail: "Visita formativa para coñecer de preto o labor dos bombeiros e aprender nocións básicas de seguridade, prevención de incendios e primeiros auxilios."
+                },
+                'teatro': {
+                    title: "Visitas a Obras de Teatro e Cinema 🎭",
+                    detail: "Fomentamos o interese polas artes escénicas. Saídas organizadas para ver obras e fomentar o interese polas artes escénicas e a análise crítica."
+                },
+                // --- NOVO BLOQUE TRANSVERSAL ---
+                'transversal_centro': {
+                    title: "Actividades Transversais, Festas e Biblioteca 📚🎉",
+                    detail: "Abrangue as grandes actividades do centro:<br/><ul><li>**Biblioteca:** Colaboración Infantil/Primaria, Biblioteca Creativa, Clubs de Lectura e Radio na Biblio.</li><li>**Obradoiros:** Temáticas diversas como piratas ou igualdade de xénero.</li><li>**Educación:** Hora de lectura diaria (esencial para a linguaxe e comunicación) e traballos na horta.</li><li>**Festas:** Celebracións como o Samaín, Magosto, Día da Paz, Nadal e Día das Letras Galegas.</li></ul>"
+                }
+            };
+            // --- Fin da base de datos ---
+
+            // Función para mostrar a modal ao facer clic no bloque (JS sen cambios)
+            blocks.forEach(block => {
+                block.addEventListener('click', () => {
+                    const activityKey = block.getAttribute('data-activity');
+                    const data = activityData[activityKey];
+                    
+                    if (data) {
+                        modalTitle.innerHTML = data.title; // Usamos innerHTML para soportar <br/> no título se fose necesario
+                        modalDetail.innerHTML = data.detail; // Usamos innerHTML para soportar a lista (<ul>)
+                        modal.style.display = 'block';
+                    }
+                });
+            });
+
+            // Pechar a modal co botón "x"
+            closeBtn.onclick = function() {
+                modal.style.display = 'none';
+            }
+
+            // Pechar a modal ao facer clic fóra dela
+            window.onclick = function(event) {
+                if (event.target == modal) {
+                    modal.style.display = 'none';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
